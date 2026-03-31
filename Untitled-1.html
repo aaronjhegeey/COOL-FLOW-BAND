@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COOL FLOW | The Zenith Archival v9.0</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+    /* PHASE 1: RESET & VARIABLE ARCHITECTURE */
+    :root {
+      --color-bg: #040406;
+      --color-surface: #0a0a0f;
+      --color-surface-bright: #14141d;
+      --color-accent: #0066ff;
+      --color-accent-glow: rgba(0, 102, 255, 0.4);
+      --color-text: #e2e2e8;
+      --color-text-dim: #6b6b7a;
+      --color-border: rgba(255, 255, 255, 0.04);
+      --color-border-bright: rgba(0, 102, 255, 0.2);
+      
+      --font-display: 'Unbounded', sans-serif;
+      --font-main: 'Bricolage Grotesque', sans-serif;
+      --font-serif: 'DM Serif Display', serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --step--2: clamp(0.61rem, calc(0.58rem + 0.13vw), 0.69rem);
+      --step--1: clamp(0.73rem, calc(0.67rem + 0.31vw), 0.94rem);
+      --step-0: clamp(0.88rem, calc(0.77rem + 0.52vw), 1.25rem);
+      --step-1: clamp(1.05rem, calc(0.89rem + 0.81vw), 1.67rem);
+      --step-2: clamp(1.26rem, calc(1.02rem + 1.18vw), 2.22rem);
+      --step-3: clamp(1.51rem, calc(1.16rem + 1.72vw), 2.96rem);
+      --step-4: clamp(1.81rem, calc(1.31rem + 2.45vw), 3.95rem);
+      --step-5: clamp(2.18rem, calc(1.48rem + 3.47vw), 5.26rem);
+      --step-hero: clamp(3rem, calc(2rem + 5vw), 8rem);
+
+      --max-width: 1700px;
+      --sidebar-w: 100px;
+      --header-h: 80px;
+      --ease-kinetic: cubic-bezier(0.9, 0, 0.1, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+      --transition: 0.9s var(--ease-kinetic);
+    }
+
+    *, *::before, *::after { 
+      box-sizing: border-box; 
+      margin: 0; padding: 0; 
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    html { 
+      background: var(--color-bg); 
+      color: var(--color-text);
+      font-family: var(--font-main);
+      font-size: 16px;
+      overflow: hidden;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--color-bg);
+      cursor: none;
+    }
+
+    /* PHASE 2: PRELOADER SYSTEM */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--color-bg);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      transition: opacity 0.8s var(--ease-expo), visibility 0.8s;
+    }
+    
+    .preloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader-logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.5em;
+      color: var(--color-text);
+      overflow: hidden;
+    }
+
+    .preloader-logo span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(100%);
+      animation: revealUp 0.6s var(--ease-expo) forwards;
+    }
+
+    .preloader-bar {
+      width: 200px;
+      height: 1px;
+      background: var(--color-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preloader-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0%;
+      background: var(--color-accent);
+      transition: width 0.3s linear;
+      box-shadow: 0 0 20px var(--color-accent-glow);
+    }
+
+    @keyframes revealUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* PHASE 3: CUSTOM CURSOR SYSTEM */
+    .cursor-dot,
+    .cursor-outline {
+      position: fixed;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      z-index: 9998;
+      pointer-events: none;
+    }
+
+    .cursor-dot {
+      width: 5px;
+      height: 5px;
+      background: var(--color-accent);
+      box-shadow: 0 0 10px var(--color-accent);
+    }
+
+    .cursor-outline {
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(0, 102, 255, 0.5);
+      transition: width 0.2s, height 0.2s, background-color 0.2s;
+    }
+
+    .cursor-outline.hover {
+      width: 60px;
+      height: 60px;
+      background: rgba(0, 102, 255, 0.1);
+      border-color: var(--color-accent);
+    }
+
+    @media (pointer: coarse) {
+      .cursor-dot, .cursor-outline { display: none; }
+      body { cursor: auto; }
+    }
+
+    /* PHASE 4: NOISE OVERLAY & AMBIENT BACKGROUND */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9997;
+      opacity: 0.03;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image: 
+        linear-gradient(rgba(0, 102, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 102, 255, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    .ambient-orb-1 {
+      width: 400px;
+      height: 400px;
+      background: var(--color-accent);
+      top: -10%;
+      right: -10%;
+      animation-delay: 0s;
+    }
+
+    .ambient-orb-2 {
+      width: 300px;
+      height: 300px;
+      background: #4a90e2;
+      bottom: -5%;
+      left: -5%;
+      animation-delay: -10s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.1); }
+      66% { transform: translate(-20px, 20px) scale(0.9); }
+    }
+
+    /* PHASE 5: SCROLL CONTAINER & SECTIONS */
+    .snap-container {
+      height: 100vh;
+      width: 100vw;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      position: relative;
+      z-index: 1;
+    }
+
+    section {
+      height: 100vh;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0 8vw 0 calc(var(--sidebar-w) + 6vw);
+      overflow: hidden;
+    }
+
+    /* PHASE 6: NAVIGATION SYSTEM */
+    .sidebar-rail {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      width: var(--sidebar-w);
+      background: rgba(0,0,0,0.8);
+      border-right: 1px solid var(--color-border);
+      backdrop-filter: blur(20px);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4rem 0;
+      transition: transform 0.5s var(--ease-expo);
+    }
+
+    .rail-logo {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.5rem;
+      color: var(--color-text);
+      text-decoration: none;
+      letter-spacing: 2px;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.3s;
+    }
+
+    .rail-logo::after {
+      content: 'FLOW';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: var(--color-accent);
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+      transition: height 0.5s var(--ease-expo);
+      overflow: hidden;
+    }
+
+    .rail-logo:hover::after {
+      height: 100%;
+    }
+
+    .rail-logo:hover {
+      color: var(--color-accent);
+    }
+
+    .dot-controller {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      position: relative;
+    }
+
+    .dot-connector {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 1px;
+      height: 100%;
+      background: var(--color-border);
+      transform: translateX(-50%);
+      z-index: -1;
+    }
+
+    .dot-node {
+      width: 8px;
+      height: 8px;
+      border: 1px solid var(--color-text-dim);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: 0.4s var(--ease-smooth);
+      position: relative;
+      background: var(--color-bg);
+    }
+
+    .dot-node.active {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      transform: scale(1.8);
+      box-shadow: 0 0 20px var(--color-accent-glow);
+    }
+
+    .dot-node::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 30px;
+      top: 50%;
+      transform: translateY(-50%) translateX(-10px);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--color-text-dim);
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+      letter-spacing: 2px;
+    }
+
+    .dot-node:hover::after {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .rail-meta {
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      color: #222;
+      writing-mode: vertical-rl;
+      letter-spacing: 2px;
+    }
+
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-w);
+      right: 0;
+      height: var(--header-h);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4vw;
+      z-index: 999;
+      background: rgba(4,4,6,0.8);
+      backdrop-filter: blur(20px);
+    }
+
+    .hud-stat {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--color-text-dim);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-stat span {
+      color: var(--color-accent);
+      position: relative;
+    }
+
+    .hud-stat span.pulse::after {
+      content: '';
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 4px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 10px var(--color-accent);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+      50% { opacity: 0.5; transform: translateY(-50%) scale(1.5); }
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      z-index: 1001;
+      padding: 10px;
+    }
+
+    .mobile-menu-btn span {
+      width: 25px;
+      height: 1px;
+      background: var(--color-text);
+      transition: 0.3s;
+    }
+
+    /* PHASE 7: TEXT REVEAL ANIMATIONS */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: 1s var(--ease-expo);
+      will-change: transform, opacity;
+    }
+
+    .active .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-stagger {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: 0.8s var(--ease-expo);
+    }
+
+    .active .reveal-stagger {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .line-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--color-accent);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      overflow: hidden;
+    }
+
+    .line-tag::before {
+      content: '';
+      width: 40px;
+      height: 1px;
+      background: var(--color-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 1s var(--ease-expo) 0.3s;
+    }
+
+    .active .line-tag::before {
+      transform: scaleX(1);
+    }
+
+    /* PHASE 8: HERO SECTION ENHANCEMENTS */
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-band-name {
+      font-family: var(--font-display);
+      font-size: var(--step-hero);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+      margin-bottom: 2rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .hero-band-name .line {
+      display: block;
+      overflow: hidden;
+    }
+
+    .hero-band-name .line span {
+      display: block;
+      transform: translateY(100%);
+      animation: slideUp 1s var(--ease-expo) forwards;
+      animation-delay: 0.8s;
+    }
+
+    .hero-band-name .line:nth-child(2) span {
+      animation-delay: 0.9s;
+      color: var(--color-accent);
+      text-shadow: 0 0 40px var(--color-accent-glow);
+    }
+
+    @keyframes slideUp {
+      to { transform: translateY(0); }
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: var(--step-5);
+      line-height: 0.9;
+      letter-spacing: -5px;
+      margin-bottom: 3rem;
+      opacity: 0;
+      transform: translateY(50px);
+      animation: fadeUp 1s var(--ease-expo) 1.2s forwards;
+    }
+
+    .hero-headline span {
+      color: var(--color-accent);
+      display: block;
+    }
+
+    .hero-subtext {
+      max-width: 500px;
+      color: var(--color-text-dim);
+      font-size: 1.3rem;
+      margin-bottom: 3rem;
+      font-weight: 200;
+      line-height: 1.6;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1s var(--ease-expo) 1.4s forwards;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .btn-zenith {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5rem;
+      background: var(--color-accent);
+      color: #fff;
+      padding: 1.8rem 3.5rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-decoration: none;
+      transition: 0.4s var(--ease-smooth);
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeIn 1s var(--ease-expo) 1.6s forwards;
+    }
+
+    .btn-zenith::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: 0.5s;
+    }
+
+    .btn-zenith:hover::before {
+      left: 100%;
+    }
+
+    .btn-zenith:hover {
+      letter-spacing: 6px;
+      background: #fff;
+      color: #000;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0,102,255,0.3);
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* PHASE 9: ABOUT SECTION ENHANCED */
+    .about-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .about-content h2 {
+      font-family: var(--font-display);
+      font-size: var(--step-4);
+      line-height: 0.95;
+      letter-spacing: -3px;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .about-content h2 em {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--color-accent);
+      position: relative;
+      display: inline-block;
+    }
+
+    .about-content h2 em::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--color-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 1s var(--ease-expo) 0.5s;
+    }
+
+    .active .about-content h2 em::after {
+      transform: scaleX(1);
+    }
+
+    .data-matrix {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .data-cell {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s var(--ease-smooth), border-color 0.4s;
+      cursor: pointer;
+    }
+
+    .data-cell:hover {
+      transform: translateY(-5px);
+      border-color: var(--color-border-bright);
+    }
+
+    .data-cell::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2px;
+      height: 0;
+      background: var(--color-accent);
+      transition: 0.6s var(--ease-kinetic);
+    }
+
+    .active .data-cell::before {
+      height: 100%;
+    }
+
+    .data-cell::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0,102,255,0.1) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+
+    .data-cell:hover::after {
+      opacity: 1;
+    }
+
+    .cell-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--color-accent);
+      display: block;
+      margin-bottom: 15px;
+      letter-spacing: 2px;
+    }
+
+    .cell-title {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .cell-p {
+      font-size: 0.85rem;
+      color: var(--color-text-dim);
+      line-height: 1.6;
+    }
+
+    /* PHASE 10: ARCHIVE ENHANCED */
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--color-border);
+      border: 1px solid var(--color-border);
+      width: 100%;
+    }
+
+    .archive-item {
+      background: var(--color-bg);
+      padding: 2vw;
+      position: relative;
+      transition: 0.5s var(--ease-smooth);
+      overflow: hidden;
+    }
+
+    .archive-item:hover {
+      background: var(--color-surface);
+      transform: translateY(-5px);
+      z-index: 2;
+    }
+
+    .archive-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 0%, rgba(0,102,255,0.1) 100%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .archive-item:hover::before {
+      opacity: 1;
+    }
+
+    .video-portal {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      margin-bottom: 25px;
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .video-portal::after {
+      content: '▶';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: 60px;
+      height: 60px;
+      background: rgba(0,0,0,0.8);
+      border: 2px solid var(--color-accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-accent);
+      font-size: 1.2rem;
+      opacity: 0;
+      transition: 0.4s;
+      z-index: 3;
+    }
+
+    .archive-item:hover .video-portal::after {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .video-portal iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      filter: grayscale(1) contrast(1.2) brightness(0.8);
+      transition: 0.6s var(--ease-smooth);
+    }
+
+    .archive-item:hover iframe {
+      filter: grayscale(0) contrast(1) brightness(1);
+      transform: scale(1.05);
+    }
+
+    .archive-meta h4 {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .archive-meta p {
+      font-size: 0.7rem;
+      color: var(--color-text-dim);
+      font-family: var(--font-mono);
+      letter-spacing: 1px;
+    }
+
+    /* PHASE 11: TECH SPECS ENHANCED */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .tech-visual {
+      position: relative;
+      height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tech-circle {
+      position: absolute;
+      border: 1px solid var(--color-border);
+      border-radius: 50%;
+      animation: rotate 20s linear infinite;
+    }
+
+    .tech-circle-1 {
+      width: 300px;
+      height: 300px;
+      border-color: var(--color-accent);
+      opacity: 0.3;
+    }
+
+    .tech-circle-2 {
+      width: 400px;
+      height: 400px;
+      animation-direction: reverse;
+      animation-duration: 30s;
+    }
+
+    .tech-circle-3 {
+      width: 500px;
+      height: 500px;
+      border-style: dashed;
+      opacity: 0.2;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .tech-content h2 {
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      line-height: 1;
+      margin-bottom: 3rem;
+    }
+
+    .tech-module {
+      border-bottom: 1px solid var(--color-border);
+      padding: 30px 0;
+      position: relative;
+      overflow: hidden;
+      transition: 0.4s;
+    }
+
+    .tech-module:hover {
+      padding-left: 20px;
+      border-color: var(--color-border-bright);
+    }
+
+    .tech-module::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 2px;
+      background: var(--color-accent);
+      transform: scaleY(0);
+      transition: transform 0.4s var(--ease-smooth);
+    }
+
+    .tech-module:hover::before {
+      transform: scaleY(1);
+    }
+
+    .module-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .module-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--color-accent);
+      letter-spacing: 2px;
+    }
+
+    .module-toggle {
+      width: 20px;
+      height: 20px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .module-toggle::before,
+    .module-toggle::after {
+      content: '';
+      position: absolute;
+      background: var(--color-text-dim);
+      transition: 0.3s;
+    }
+
+    .module-toggle::before {
+      width: 100%;
+      height: 1px;
+      top: 50%;
+      left: 0;
+    }
+
+    .module-toggle::after {
+      width: 1px;
+      height: 100%;
+      left: 50%;
+      top: 0;
+    }
+
+    .tech-module.active .module-toggle::after {
+      transform: rotate(90deg);
+      opacity: 0;
+    }
+
+    .module-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .module-desc {
+      font-size: 0.85rem;
+      color: var(--color-text-dim);
+      line-height: 1.6;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s var(--ease-smooth), opacity 0.4s;
+      opacity: 0;
+    }
+
+    .tech-module.active .module-desc {
+      max-height: 100px;
+      opacity: 1;
+      margin-top: 15px;
+    }
+
+    /* PHASE 12: BOOKING TERMINAL ENHANCED */
+    .booking-terminal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-bright);
+      width: 100%;
+      max-width: 1100px;
+      padding: 5rem;
+      display: grid;
+      grid-template-columns: 0.7fr 1.3fr;
+      gap: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .booking-terminal::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 50% 50%, rgba(0,102,255,0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .term-meta {
+      position: relative;
+      z-index: 1;
+    }
+
+    .term-meta h3 {
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      line-height: 1;
+      margin-bottom: 2rem;
+    }
+
+    .term-status {
+      border: 1px solid var(--color-border);
+      padding: 25px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      margin-top: 40px;
+      background: rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .term-status::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--color-accent), transparent);
+      animation: scanline 3s linear infinite;
+    }
+
+    @keyframes scanline {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .term-status p {
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      letter-spacing: 1px;
+    }
+
+    .term-status span {
+      color: var(--color-accent);
+      text-shadow: 0 0 10px var(--color-accent-glow);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .input-field {
+      position: relative;
+    }
+
+    .input-field input,
+    .input-field textarea,
+    .input-field select {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--color-border-bright);
+      padding: 15px 0;
+      color: #fff;
+      font-family: var(--font-main);
+      font-size: 1.1rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .input-field input:focus,
+    .input-field textarea:focus,
+    .input-field select:focus {
+      border-color: var(--color-accent);
+    }
+
+    .input-field label {
+      position: absolute;
+      left: 0;
+      top: 15px;
+      color: var(--color-text-dim);
+      transition: 0.3s var(--ease-smooth);
+      pointer-events: none;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+    }
+
+    .input-field input:focus + label,
+    .input-field input:not(:placeholder-shown) + label,
+    .input-field textarea:focus + label,
+    .input-field textarea:not(:placeholder-shown) + label,
+    .input-field select:focus + label,
+    .input-field select:valid + label {
+      top: -20px;
+      color: var(--color-accent);
+      font-size: 0.6rem;
+      font-family: var(--font-mono);
+    }
+
+    .input-field .input-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--color-accent);
+      transition: width 0.4s var(--ease-smooth);
+    }
+
+    .input-field input:focus ~ .input-line,
+    .input-field textarea:focus ~ .input-line {
+      width: 100%;
+    }
+
+    .input-field textarea {
+      resize: none;
+      min-height: 100px;
+    }
+
+    .submit-zenith {
+      width: 100%;
+      padding: 2.2rem;
+      background: var(--color-accent);
+      border: none;
+      font-family: var(--font-display);
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      transition: 0.5s var(--ease-smooth);
+      position: relative;
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+
+    .submit-zenith::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .submit-zenith:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .submit-zenith:hover {
+      background: #fff;
+      color: #000;
+      letter-spacing: 12px;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px rgba(0,102,255,0.4);
+    }
+
+    .submit-zenith.processing {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .submit-zenith.success {
+      background: #00ff88;
+      color: #000;
+    }
+
+    /* PHASE 13: FOOTER & SOCIAL */
+    .footer-minimal {
+      position: absolute;
+      bottom: 40px;
+      left: calc(var(--sidebar-w) + 6vw);
+      right: 8vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 2;
+    }
+
+    .footer-minimal p {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: #444;
+      letter-spacing: 1px;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .social-links a {
+      color: var(--color-text-dim);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      transition: 0.3s;
+      position: relative;
+    }
+
+    .social-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--color-accent);
+      transition: width 0.3s;
+    }
+
+    .social-links a:hover {
+      color: var(--color-accent);
+    }
+
+    .social-links a:hover::after {
+      width: 100%;
+    }
+
+    /* PHASE 14: MOBILE RESPONSIVE */
+    @media (max-width: 1280px) {
+      :root { --sidebar-w: 0px; }
+      
+      section {
+        padding: 100px 5vw;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .sidebar-rail {
+        transform: translateX(-100%);
+      }
+
+      .sidebar-rail.open {
+        transform: translateX(0);
+        width: 100%;
+        background: rgba(0,0,0,0.95);
+      }
+
+      .top-hud {
+        left: 0;
+        padding: 0 5vw;
+      }
+
+      .mobile-menu-btn {
+        display: flex;
+      }
+
+      .about-stage,
+      .tech-grid {
+        grid-template-columns: 1fr;
+        gap: 50px;
+      }
+
+      .archive-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .booking-terminal {
+        grid-template-columns: 1fr;
+        padding: 3rem;
+        gap: 50px;
+      }
+
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-band-name {
+        font-size: clamp(2rem, 10vw, 4rem);
+      }
+
+      .tech-visual {
+        height: 300px;
+        order: -1;
+      }
+
+      .tech-circle-1 { width: 200px; height: 200px; }
+      .tech-circle-2 { width: 280px; height: 280px; }
+      .tech-circle-3 { width: 360px; height: 360px; }
+    }
+
+    @media (max-width: 768px) {
+      .data-matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-minimal {
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+        left: 5vw;
+        right: 5vw;
+      }
+
+      .hero-headline {
+        font-size: var(--step-3);
+        letter-spacing: -2px;
+      }
+    }
+
+    /* PHASE 15: UTILITY ANIMATIONS */
+    .glitch-text {
+      position: relative;
+    }
+
+    .glitch-text::before,
+    .glitch-text::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .glitch-text::before {
+      left: 2px;
+      text-shadow: -1px 0 #ff00c1;
+      clip: rect(44px, 450px, 56px, 0);
+      animation: glitch-anim 5s infinite linear alternate-reverse;
+    }
+
+    .glitch-text::after {
+      left: -2px;
+      text-shadow: -1px 0 #00fff9;
+      clip: rect(44px, 450px, 56px, 0);
+      animation: glitch-anim2 5s infinite linear alternate-reverse;
+    }
+
+    @keyframes glitch-anim {
+      0% { clip: rect(31px, 9999px, 94px, 0); }
+      20% { clip: rect(54px, 9999px, 96px, 0); }
+      40% { clip: rect(70px, 9999px, 99px, 0); }
+      60% { clip: rect(3px, 9999px, 63px, 0); }
+      80% { clip: rect(30px, 9999px, 96px, 0); }
+      100% { clip: rect(91px, 9999px, 15px, 0); }
+    }
+
+    @keyframes glitch-anim2 {
+      0% { clip: rect(65px, 9999px, 99px, 0); }
+      20% { clip: rect(93px, 9999px, 4px, 0); }
+      40% { clip: rect(26px, 9999px, 100px, 0); }
+      60% { clip: rect(11px, 9999px, 14px, 0); }
+      80% { clip: rect(63px, 9999px, 46px, 0); }
+      100% { clip: rect(23px, 9999px, 79px, 0); }
+    }
+
+    .magnetic-btn {
+      transition: transform 0.3s var(--ease-smooth);
+    }
+
+    /* Selection Color */
+    ::selection {
+      background: var(--color-accent);
+      color: #fff;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--color-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--color-accent); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3385ff; }
+  </style>
+</head>
+<body>
+
+  <!-- Preloader -->
+  <div class="preloader" id="preloader">
+    <div class="preloader-logo">
+      <span>C</span><span>O</span><span>O</span><span>L</span>
+      <span style="margin-left: 0.5em;">F</span><span>L</span><span>O</span><span>W</span>
+    </div>
+    <div class="preloader-bar">
+      <div class="preloader-progress" id="preloader-progress"></div>
+    </div>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-outline" id="cursor-outline"></div>
+
+  <!-- Ambient Effects -->
+  <div class="noise-overlay"></div>
+  <div class="ambient-grid"></div>
+  <div class="ambient-orb ambient-orb-1"></div>
+  <div class="ambient-orb ambient-orb-2"></div>
+
+  <!-- Navigation -->
+  <aside class="sidebar-rail" id="sidebar">
+    <a href="#" class="rail-logo magnetic-btn">FLOW</a>
+    <ul class="dot-controller">
+      <div class="dot-connector"></div>
+      <li class="dot-node active" data-slide="0" data-label="HOME_START"></li>
+      <li class="dot-node" data-slide="1" data-label="ABOUT_ARCHIVE"></li>
+      <li class="dot-node" data-slide="2" data-label="RECORD_LOGS"></li>
+      <li class="dot-node" data-slide="3" data-label="TECH_SPECS"></li>
+      <li class="dot-node" data-slide="4" data-label="BOOK_SESSION"></li>
+    </ul>
+    <div class="rail-meta">ZENITH_V9.0_BUILD_2026</div>
+  </aside>
+
+  <header class="top-hud">
+    <div class="hud-stat"><span class="pulse">●</span> LOC: DANAO_CITY_CEBU</div>
+    <div class="mobile-menu-btn" id="mobile-menu-btn">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <div class="hud-stat">SYNC: <span id="clock">00:00:00</span></div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="snap-container" id="mainSnap">
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="active">
+      <div class="hero-content">
+        <div class="line-tag reveal">Acoustic Engineering Hub</div>
+        
+        <!-- BAND NAME ADDED HERE -->
+        <div class="hero-band-name">
+          <div class="line"><span>COOL</span></div>
+          <div class="line"><span>FLOW</span></div>
+        </div>
+
+        <h1 class="hero-headline">
+          Pure <br><span>Resonance</span> <br>Captured.
+        </h1>
+        
+        <p class="hero-subtext">
+          A precision-led recording studio based in Danao City. Specialized in high-fidelity acoustic preservation and sonic architecture.
+        </p>
+        
+        <a href="javascript:void(0)" onclick="goTo(1)" class="btn-zenith magnetic-btn">
+          <span>Initialize Archive</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 10px;">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about">
+      <div class="reveal about-stage">
+        <div class="about-content">
+          <div class="line-tag">The Philosophy</div>
+          <h2>Archiving the <em>Transient</em> Truth.</h2>
+          <p style="color: var(--color-text-dim); font-size: 1.1rem; line-height: 1.8; margin-bottom: 40px;">
+            Cool Flow was established to bridge the gap between Danao's local talent and world-class recording standards. We focus on the "Transient Truth"—the organic dynamics of performance that disappear in digital sterilization.
+          </p>
+          <div class="data-matrix">
+            <div class="data-cell reveal-stagger" style="transition-delay: 0.1s">
+              <span class="cell-label">01 / ARCHITECTURE</span>
+              <h4 class="cell-title">Local Hardwood</h4>
+              <p class="cell-p">Studio architecture utilizing native Cebuano timber for natural acoustic diffusion and warmth.</p>
+            </div>
+            <div class="data-cell reveal-stagger" style="transition-delay: 0.2s">
+              <span class="cell-label">02 / SIGNAL</span>
+              <h4 class="cell-title">Linear Flow</h4>
+              <p class="cell-p">Zero-compromise signal chains ensuring harmonic integrity from microphone to master.</p>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="data-cell reveal-stagger" style="transition-delay: 0.3s">
+            <span class="cell-label">03 / ETHIC</span>
+            <h4 class="cell-title">Single Take Philosophy</h4>
+            <p class="cell-p">Preserving the humanity of music. No digital tuning—just raw instrumental mastery and genuine emotion.</p>
+          </div>
+          <div class="data-cell reveal-stagger" style="transition-delay: 0.4s">
+            <span class="cell-label">04 / SPEC</span>
+            <h4 class="cell-title">96kHz / 24-bit</h4>
+            <p class="cell-p">High-resolution archiving ensuring your recordings stand the test of technological time.</p>
+          </div>
+          <div class="reveal-stagger" style="margin-top: 20px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--color-text-dim); border-left: 2px solid var(--color-accent); padding-left: 20px;" data-delay="0.5s">
+            "Sound is not just heard. It is felt, measured, and preserved with scientific precision."
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHIVE SECTION -->
+    <section id="archive">
+      <div class="reveal" style="width: 100%;">
+        <div class="line-tag">The Records</div>
+        <h2 style="font-family: var(--font-display); font-size: var(--step-3); margin-bottom: 50px;">
+          Recent <em>Artifacts</em>.
+        </h2>
+        
+        <div class="archive-grid">
+          <div class="archive-item reveal-stagger" style="transition-delay: 0.1s">
+            <div class="video-portal">
+              <iframe src="https://www.youtube.com/embed/We9mnZbDhoQ" title="Imagine - Session Recording" loading="lazy"></iframe>
+            </div>
+            <div class="archive-meta">
+              <h4>Imagine</h4>
+              <p>SESSION_ID: LOG_001 // DANAO_CITY</p>
+            </div>
+          </div>
+          <div class="archive-item reveal-stagger" style="transition-delay: 0.2s">
+            <div class="video-portal">
+              <iframe src="https://www.youtube.com/embed/nOZY_smDQAo" title="The Answer - Session Recording" loading="lazy"></iframe>
+            </div>
+            <div class="archive-meta">
+              <h4>The Answer</h4>
+              <p>SESSION_ID: LOG_012 // DANAO_CITY</p>
+            </div>
+          </div>
+          <div class="archive-item reveal-stagger" style="transition-delay: 0.3s">
+            <div class="video-portal">
+              <iframe src="https://www.youtube.com/embed/zc0TtLWwb3k" title="Matters - Session Recording" loading="lazy"></iframe>
+            </div>
+            <div class="archive-meta">
+              <h4>Matters</h4>
+              <p>SESSION_ID: LOG_044 // DANAO_CITY</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECH SECTION -->
+    <section id="tech">
+      <div class="reveal tech-grid">
+        <div class="tech-content">
+          <div class="line-tag">Engineering</div>
+          <h2>Discrete <br>Technical <br>Fidelity.</h2>
+          <p style="margin-top: 2rem; color: var(--color-text-dim); line-height: 1.8; margin-bottom: 3rem;">
+            Operating at the intersection of architectural acoustics and discrete signal processing. Every component selected for its harmonic characteristics and transient response.
+          </p>
+          
+          <div class="tech-modules">
+            <div class="tech-module active">
+              <div class="module-header">
+                <span class="module-label">[MODULE_01]</span>
+                <div class="module-toggle"></div>
+              </div>
+              <h4 class="module-title">Transformer Gain Stages</h4>
+              <p class="module-desc">Pure class-A preamplification utilizing Jensen and Cinemag transformers for maximum harmonic depth and dimensional imaging.</p>
+            </div>
+            
+            <div class="tech-module">
+              <div class="module-header">
+                <span class="module-label">[MODULE_02]</span>
+                <div class="module-toggle"></div>
+              </div>
+              <h4 class="module-title">XY-Stereo Field Capture</h4>
+              <p class="module-desc">Phase-accurate spatial imaging using matched pair condensers for immersive acoustic playback and mono compatibility.</p>
+            </div>
+            
+            <div class="tech-module">
+              <div class="module-header">
+                <span class="module-label">[MODULE_03]</span>
+                <div class="module-toggle"></div>
+              </div>
+              <h4 class="module-title">Analog Summing Bus</h4>
+              <p class="module-desc">Custom-built analog summing amplifiers providing 3D depth and transient punch impossible in digital domains.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tech-visual">
+          <div class="tech-circle tech-circle-1"></div>
+          <div class="tech-circle tech-circle-2"></div>
+          <div class="tech-circle tech-circle-3"></div>
+          <div style="text-align: center; z-index: 2;">
+            <div style="font-family: var(--font-display); font-size: 4rem; font-weight: 200; color: var(--color-accent); letter-spacing: -2px;">96</div>
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--color-text-dim); letter-spacing: 3px;">KILOHERTZ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKING SECTION -->
+    <section id="booking">
+      <div class="reveal" style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh;">
+        <div class="booking-terminal">
+          <div class="term-meta">
+            <div class="line-tag">Initialize</div>
+            <h3>Book Your <br>Session.</h3>
+            <p style="color: var(--color-text-dim); font-size: 0.9rem; line-height: 1.6; margin-top: 1rem;">
+              Secure your slot in the archive. All sessions include dedicated engineering and post-production consultation.
+            </p>
+            <div class="term-status">
+              <p>NETWORK: <span>DANAO_ZENITH_LOCAL</span></p>
+              <p>ENCRYPTION: <span>AES-256_ACTIVE</span></p>
+              <p>LATENCY: <span>0.8ms_ROUNDTRIP</span></p>
+              <p>AVAILABILITY: <span style="color: #00ff88;">4_SLOTS_OPEN</span></p>
+            </div>
+          </div>
+          
+          <form class="form-grid" id="mainForm">
+            <div class="input-row">
+              <div class="input-field">
+                <input type="text" placeholder=" " required id="artistName">
+                <label>Artist / Project Name</label>
+                <div class="input-line"></div>
+              </div>
+              <div class="input-field">
+                <input type="email" placeholder=" " required id="email">
+                <label>Transmission Email</label>
+                <div class="input-line"></div>
+              </div>
+            </div>
+            
+            <div class="input-row">
+              <div class="input-field">
+                <select required id="sessionType">
+                  <option value="" disabled selected></option>
+                  <option value="tracking">Tracking Session</option>
+                  <option value="mixing">Mixing & Mastering</option>
+                  <option value="full">Full Production</option>
+                  <option value="live">Live Recording</option>
+                </select>
+                <label>Session Type</label>
+                <div class="input-line"></div>
+              </div>
+              <div class="input-field">
+                <input type="date" placeholder=" " required id="date">
+                <label>Preferred Date</label>
+                <div class="input-line"></div>
+              </div>
+            </div>
+            
+            <div class="input-field">
+              <textarea rows="4" placeholder=" " required id="message"></textarea>
+              <label>Project Vision / Technical Requirements</label>
+              <div class="input-line"></div>
+            </div>
+            
+            <button type="submit" class="submit-zenith magnetic-btn" id="submitBtn">
+              Initialize Transmission
+            </button>
+          </form>
+        </div>
+        
+        <div class="footer-minimal">
+          <div>
+            <p style="margin-bottom: 10px;">© 2026 COOL FLOW // DANAO CITY HQ</p>
+            <p style="color: #333;">COORDINATES: 10.5115° N, 124.0305° E</p>
+          </div>
+          <div class="social-links">
+            <a href="#" class="magnetic-btn">INSTAGRAM</a>
+            <a href="#" class="magnetic-btn">YOUTUBE</a>
+            <a href="#" class="magnetic-btn">CONTACT</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // Preloader System
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      const progress = document.getElementById('preloader-progress');
+      let width = 0;
+      
+      const interval = setInterval(() => {
+        if (width >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            preloader.classList.add('hidden');
+            // Trigger hero animations after preloader
+            document.querySelector('.hero-band-name').style.opacity = '1';
+          }, 500);
+        } else {
+          width += Math.random() * 15;
+          if (width > 100) width = 100;
+          progress.style.width = width + '%';
+        }
+      }, 100);
+    });
+
+    // Custom Cursor System
+    const cursorDot = document.getElementById('cursor-dot');
+    const cursorOutline = document.getElementById('cursor-outline');
+    
+    if (window.matchMedia("(pointer: fine)").matches) {
+      let mouseX = 0, mouseY = 0;
+      let outlineX = 0, outlineY = 0;
+      
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        
+        cursorDot.style.left = mouseX + 'px';
+        cursorDot.style.top = mouseY + 'px';
+      });
+      
+      function animateCursor() {
+        outlineX += (mouseX - outlineX) * 0.15;
+        outlineY += (mouseY - outlineY) * 0.15;
+        
+        cursorOutline.style.left = outlineX + 'px';
+        cursorOutline.style.top = outlineY + 'px';
+        
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+      
+      // Hover effects for cursor
+      const interactiveElements = document.querySelectorAll('a, button, .data-cell, .archive-item, .dot-node, .module-toggle');
+      interactiveElements.forEach(el => {
+        el.addEventListener('mouseenter', () => cursorOutline.classList.add('hover'));
+        el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hover'));
+      });
+    }
+
+    // Magnetic Button Effect
+    const magneticBtns = document.querySelectorAll('.magnetic-btn');
+    magneticBtns.forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        
+        btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+      });
+      
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = 'translate(0, 0)';
+      });
+    });
+
+    // Clock System
+    function updateClock() {
+      const now = new Date();
+      const timeString = now.getHours().toString().padStart(2, '0') + ":" +
+                        now.getMinutes().toString().padStart(2, '0') + ":" +
+                        now.getSeconds().toString().padStart(2, '0');
+      document.getElementById('clock').innerText = timeString;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Scroll Snap & Navigation
+    const container = document.getElementById('mainSnap');
+    const sections = document.querySelectorAll('section');
+    const dots = document.querySelectorAll('.dot-node');
+    let isScrolling = false;
+    let scrollTimeout;
+
+    container.addEventListener('scroll', () => {
+      if (isScrolling) return;
+      
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        let current = 0;
+        const scrollPos = container.scrollTop + window.innerHeight / 2;
+        
+        sections.forEach((sec, idx) => {
+          const top = sec.offsetTop;
+          const bottom = top + sec.offsetHeight;
+          if (scrollPos >= top && scrollPos < bottom) {
+            current = idx;
+          }
+        });
+
+        sections.forEach(s => s.classList.remove('active'));
+        sections[current].classList.add('active');
+
+        dots.forEach(d => d.classList.remove('active'));
+        dots[current].classList.add('active');
+        
+        // Update URL hash without jumping
+        const id = sections[current].getAttribute('id');
+        if (id) history.replaceState(null, null, '#' + id);
+      }, 50);
+    });
+
+    // Navigation Controller
+    function goTo(idx) {
+      sections[idx].scrollIntoView({ behavior: 'smooth' });
+    }
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const idx = parseInt(dot.getAttribute('data-slide'));
+        goTo(idx);
+      });
+    });
+
+    // Mobile Menu
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const sidebar = document.getElementById('sidebar');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+
+    // Close mobile menu when clicking a link
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        if (window.innerWidth <= 1280) {
+          sidebar.classList.remove('open');
+        }
+      });
+    });
+
+    // Tech Module Accordion
+    const modules = document.querySelectorAll('.tech-module');
+    modules.forEach(module => {
+      const header = module.querySelector('.module-header');
+      header.addEventListener('click', () => {
+        modules.forEach(m => {
+          if (m !== module) m.classList.remove('active');
+        });
+        module.classList.toggle('active');
+      });
+    });
+
+    // Form Handling with Validation
+    const form = document.getElementById('mainForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Validate
+      const inputs = form.querySelectorAll('input, textarea, select');
+      let valid = true;
+      
+      inputs.forEach(input => {
+        if (!input.value.trim()) {
+          valid = false;
+          input.parentElement.style.borderBottomColor = '#ff0040';
+          setTimeout(() => {
+            input.parentElement.style.borderBottomColor = '';
+          }, 2000);
+        }
+      });
+      
+      if (!valid) {
+        submitBtn.innerText = "ERROR: FILL ALL FIELDS";
+        submitBtn.style.background = "#ff0040";
+        setTimeout(() => {
+          submitBtn.innerText = "Initialize Transmission";
+          submitBtn.style.background = "";
+        }, 2000);
+        return;
+      }
+      
+      // Submit animation
+      submitBtn.classList.add('processing');
+      submitBtn.innerText = "ENCRYPTING DATA...";
+      
+      setTimeout(() => {
+        submitBtn.classList.remove('processing');
+        submitBtn.classList.add('success');
+        submitBtn.innerText = "TRANSMISSION SUCCESSFUL";
+        
+        // Confetti effect (simple CSS-based)
+        createParticles(submitBtn);
+        
+        setTimeout(() => {
+          submitBtn.classList.remove('success');
+          submitBtn.innerText = "Initialize Transmission";
+          form.reset();
+        }, 3000);
+      }, 2000);
+    });
+
+    // Particle Effect
+    function createParticles(element) {
+      const rect = element.getBoundingClientRect();
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.style.position = 'fixed';
+        particle.style.left = rect.left + rect.width / 2 + 'px';
+        particle.style.top = rect.top + rect.height / 2 + 'px';
+        particle.style.width = '4px';
+        particle.style.height = '4px';
+        particle.style.background = '#00ff88';
+        particle.style.borderRadius = '50%';
+        particle.style.pointerEvents = 'none';
+        particle.style.zIndex = '9999';
+        
+        const angle = (Math.PI * 2 * i) / 20;
+        const velocity = 100 + Math.random() * 100;
+        const tx = Math.cos(angle) * velocity;
+        const ty = Math.sin(angle) * velocity;
+        
+        particle.animate([
+          { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+          { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+        ], {
+          duration: 800,
+          easing: 'cubic-bezier(0, .9, .57, 1)',
+        }).onfinish = () => particle.remove();
+        
+        document.body.appendChild(particle);
+      }
+    }
+
+    // Parallax Effects
+    container.addEventListener('scroll', () => {
+      const scrolled = container.scrollTop;
+      
+      // Video portals parallax
+      document.querySelectorAll('.video-portal iframe').forEach((frame, idx) => {
+        const rect = frame.parentElement.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          const speed = 0.05;
+          const yPos = (window.innerHeight - rect.top) * speed;
+          frame.style.transform = `scale(1.1) translateY(${yPos}px)`;
+        }
+      });
+      
+      // Ambient orbs parallax
+      document.querySelectorAll('.ambient-orb').forEach((orb, idx) => {
+        const speed = 0.1 + (idx * 0.05);
+        orb.style.transform = `translateY(${scrolled * speed}px)`;
+      });
+    });
+
+    // Text Scramble Effect for Taglines
+    class TextScramble {
+      constructor(el) {
+        this.el = el;
+        this.chars = '!<>-_\\/[]{}—=+*^?#________';
+        this.update = this.update.bind(this);
+      }
+      
+      setText(newText) {
+        const oldText = this.el.innerText;
+        const length = Math.max(oldText.length, newText.length);
+        const promise = new Promise((resolve) => this.resolve = resolve);
+        this.queue = [];
+        for (let i = 0; i < length; i++) {
+          const from = oldText[i] || '';
+          const to = newText[i] || '';
+          const start = Math.floor(Math.random() * 40);
+          const end = start + Math.floor(Math.random() * 40);
+          this.queue.push({ from, to, start, end });
+        }
+        cancelAnimationFrame(this.frameRequest);
+        this.frame = 0;
+        this.update();
+        return promise;
+      }
+      
+      update() {
+        let output = '';
+        let complete = 0;
+        for (let i = 0, n = this.queue.length; i < n; i++) {
+          let { from, to, start, end, char } = this.queue[i];
+          if (this.frame >= end) {
+            complete++;
+            output += to;
+          } else if (this.frame >= start) {
+            if (!char || Math.random() < 0.28) {
+              char = this.randomChar();
+              this.queue[i].char = char;
+            }
+            output += `<span class="dud">${char}</span>`;
+          } else {
+            output += from;
+          }
+        }
+        this.el.innerHTML = output;
+        if (complete === this.queue.length) {
+          this.resolve();
+        } else {
+          this.frameRequest = requestAnimationFrame(this.update);
+          this.frame++;
+        }
+      }
+      
+      randomChar() {
+        return this.chars[Math.floor(Math.random() * this.chars.length)];
+      }
+    }
+
+    // Apply scramble to HUD stats occasionally
+    const hudStats = document.querySelectorAll('.hud-stat');
+    setInterval(() => {
+      if (Math.random() > 0.7) {
+        const stat = hudStats[Math.floor(Math.random() * hudStats.length)];
+        const original = stat.innerHTML;
+        const scrambler = new TextScramble(stat);
+        // Brief scramble effect
+        const text = stat.innerText;
+        scrambler.setText(text).then(() => {
+          stat.innerHTML = original;
+        });
+      }
+    }, 5000);
+
+    // Keyboard Navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        const current = document.querySelector('section.active');
+        const idx = Array.from(sections).indexOf(current);
+        if (idx < sections.length - 1) goTo(idx + 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        const current = document.querySelector('section.active');
+        const idx = Array.from(sections).indexOf(current);
+        if (idx > 0) goTo(idx - 1);
+      }
+    });
+
+    // Initialize first section as active
+    sections[0].classList.add('active');
+  </script>
+</body>
+</html>
